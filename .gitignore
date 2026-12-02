@@ -32,6 +32,7 @@ dist/
 *.bbl
 *.blg
 
-# === He thong ===
+# === He thong & IDE ===
 .DS_Store
 Thumbs.db
+.vscode/
