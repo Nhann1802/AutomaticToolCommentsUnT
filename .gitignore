@@ -19,7 +19,6 @@ venv/
 # === PyInstaller (thu muc build tam & file .exe) ===
 build/
 dist/
-*.exe
 
 # === LaTeX (file tam khi bien dich trong docs/) ===
 *.aux
