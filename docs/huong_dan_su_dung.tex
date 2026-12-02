@@ -1,0 +1,199 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage[a4paper, margin=2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={Hướng dẫn sử dụng công cụ Phân tích bảng điểm UnT}
+}
+
+\definecolor{primary}{HTML}{1F4E78}
+\definecolor{inputbg}{HTML}{FFF9C4}
+\definecolor{softbg}{HTML}{F4F6F9}
+\definecolor{redbg}{HTML}{F8CBAD}
+\definecolor{yelbg}{HTML}{FFEB9C}
+\definecolor{grnbg}{HTML}{C6EFCE}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist[itemize]{leftmargin=1.5em, itemsep=2pt, topsep=2pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=3pt, topsep=2pt}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\secbar}[1]{%
+    \vspace{0.5em}
+    {\large\bfseries\color{primary} #1}
+    \vspace{0.2em}\hrule\vspace{0.4em}
+}
+
+\begin{document}
+
+\begin{center}
+    {\LARGE\bfseries\color{primary} HƯỚNG DẪN SỬ DỤNG}\\[4pt]
+    {\large\bfseries Công cụ Phân tích Kiến thức từ Bảng điểm Chi tiết UnT}\\[4pt]
+    {\small\color{gray} Áp dụng cho phần mềm \code{PhanTichUnT.exe} (hoặc chạy trực tiếp \code{excel.py})}
+\end{center}
+
+\vspace{0.3em}
+\noindent\colorbox{softbg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+        \textbf{Mục đích:} Tự động đọc file \textit{Bảng điểm chi tiết} xuất từ hệ thống \textbf{UnT} kết hợp với file \textbf{Template} (kiến thức \& nhận xét từng câu) để xuất báo cáo Excel phân tích từng học sinh, từng câu hỏi và cả lớp.
+    }%
+}
+
+% ============================================================================
+\secbar{1. Chuẩn bị thư mục làm việc}
+
+Đặt 3 file sau trong \textbf{cùng một thư mục} (khuyên dùng):
+\begin{itemize}
+    \item \code{PhanTichUnT.exe}: Chương trình chạy trực tiếp (không cần cài Python).
+    \item \code{bangdiem.xlsx}: File bảng điểm chi tiết xuất từ UnT.
+    \item \code{Template.xlsx}: File gán kiến thức và nhận xét cho từng câu hỏi.
+\end{itemize}
+\textit{Mẹo:} Khi đặt chung thư mục như trên, lúc mở \code{PhanTichUnT.exe}, phần mềm sẽ \textbf{tự động điền sẵn} cả 3 ô đường dẫn (file UnT, file Template và nơi lưu file kết quả).
+
+% ============================================================================
+\secbar{2. Hướng dẫn chi tiết cách chuẩn bị \& điền từng file Excel}
+
+\subsection*{2.1. File bảng điểm UnT (\code{bangdiem.xlsx}) --- \textit{Không cần chỉnh sửa}}
+\begin{itemize}
+    \item Xuất trực tiếp file \textit{``Bảng điểm chi tiết''} từ UnT dưới định dạng \textbf{\code{.xlsx}}.\\
+          \textit{(Nếu file có đuôi \code{.xls} cũ, hãy mở bằng Microsoft Excel $\rightarrow$ chọn \textbf{Save As} $\rightarrow$ lưu thành \code{.xlsx}.)}
+    \item \textbf{Giữ nguyên cấu trúc gốc} từ UnT (các cột \code{STT}, \code{Họ Tên}, \code{SBD}, \code{Điểm}, \code{Mã Đề}, dòng số câu \code{1, 2, ...} kèm cột \code{Điểm}, ý đúng/sai \code{1.a, 1.b, ...} và dòng đáp án). Không cần xóa cột hay chỉnh định dạng màu sắc.
+    \item \textbf{Lưu ý nhiều mã đề:} Template ánh xạ theo \textit{số thứ tự câu} (\code{P1-C1}, \code{P2-1.a}, \dots). Nếu bài kiểm tra có nhiều mã đề đã trộn thứ tự câu hỏi, cần xử lý riêng từng mã đề.
+\end{itemize}
+
+\subsection*{2.2. File Template (\code{Template.xlsx}) --- \textit{File giáo viên cần nhập}}
+
+\textbf{Cách tạo file Template trống (làm 1 lần cho mỗi bài kiểm tra):}
+\begin{enumerate}
+    \item Mở \code{PhanTichUnT.exe} và chọn file \code{bangdiem.xlsx}.
+    \item Bấm nút \textbf{``Tạo Template trống từ file UnT''} và lưu thành \code{Template.xlsx}.
+    \item Mở \code{Template.xlsx} bằng Excel và \textbf{chỉ nhập dữ liệu vào cột B (các ô màu vàng)}. Tuyệt đối \textbf{không sửa cột A (mã câu)}.
+\end{enumerate}
+
+File Template gồm \textbf{2 sheet} với cách điền như sau:
+
+\medskip
+\textbf{A. Sheet \code{Template 1 - Kiến thức}} (gán mảng kiến thức cho từng câu/ý)
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{|c|>{\columncolor{inputbg}}X|c|c|}
+\hline
+\rowcolor{primary}
+\textcolor{white}{\textbf{Cột A: Câu}} &
+\textcolor{white}{\textbf{Cột B: Kiến thức (nhập tại đây)}} &
+\textcolor{white}{\textbf{Cột C: Phần}} &
+\textcolor{white}{\textbf{Cột D: Đáp án}} \\
+\hline
+\code{P1-C1}  & Lượng giác        & Phần 1 & B \\
+\hline
+\code{P1-C2}  & Xác suất thống kê & Phần 1 & B \\
+\hline
+\code{P2-1.a} & Đơn điệu          & Phần 2 & Đ \\
+\hline
+\code{P3-C1}  & Lượng giác        & Phần 3 & 12 \\
+\hline
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+    \item Các câu thuộc cùng một chuyên đề nên viết \textbf{giống nhau} (phần mềm tự động gộp nếu chỉ khác chữ hoa/thường hoặc dư khoảng trắng).
+    \item Mỗi nhóm kiến thức nên có tối thiểu \textbf{2--3 câu/ý} để tỷ lệ \% đạt phản ánh chính xác.
+    \item Câu để trống cột B sẽ \textbf{không được tính} vào bảng thống kê theo kiến thức.
+\end{itemize}
+
+\medskip
+\textbf{B. Sheet \code{Template 2 - Nhận xét}} (lời nhắc khi học sinh làm sai từng câu)
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{|l|>{\columncolor{inputbg}}X|c|c|}
+\hline
+\textbf{Khi không sai câu nào} & \multicolumn{3}{>{\columncolor{inputbg}}X|}{Làm bài rất tốt, không sai câu nào. Hãy tiếp tục phát huy!} \\
+\hline
+\textbf{Khi không có bài làm}  & \multicolumn{3}{>{\columncolor{inputbg}}X|}{Chưa có bài làm.} \\
+\hline
+\multicolumn{4}{c}{} \\[-6pt]
+\hline
+\rowcolor{primary}
+\textcolor{white}{\textbf{Cột A: Câu}} &
+\textcolor{white}{\textbf{Cột B: Nội dung trong ngoặc (nhập tại đây)}} &
+\textcolor{white}{\textbf{Cột C: Phần}} &
+\textcolor{white}{\textbf{Cột D: Đáp án}} \\
+\hline
+\code{P1-C1}  & xem lại công thức lượng giác cơ bản & Phần 1 & B \\
+\hline
+\code{P2-1.a} & xem lại xét dấu đạo hàm             & Phần 2 & Đ \\
+\hline
+\code{P3-C1}  & \textit{(để trống $\rightarrow$ tự dùng ``xem lại Lượng giác'')} & Phần 3 & 12 \\
+\hline
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+    \item \textbf{2 dòng đầu (ô vàng):} Sửa tùy ý lời nhận xét chung cho học sinh đúng hết hoặc vắng/không có bài.
+    \item \textbf{Cột B của từng câu:} Chỉ gõ \textbf{nội dung nằm trong dấu ngoặc đơn}, không cần gõ lại tên câu hay dấu \code{( )}. Phần mềm sẽ tự ghép thành nhận xét hoàn chỉnh theo dạng:\\
+          \textit{``Phần 1 sai: câu 1 (xem lại công thức lượng giác cơ bản); Phần 2 sai: câu 1a (xem lại xét dấu đạo hàm)''}.
+    \item \textbf{Quy tắc khi bỏ trống:} Nếu cột B ở Template 2 để trống, phần mềm tự động lấy \code{``xem lại <tên kiến thức>''} từ Template 1. Nếu cả hai sheet đều trống, chỉ ghi tên câu (ví dụ: \code{câu 1}).
+\end{itemize}
+
+% ============================================================================
+\secbar{3. Các bước chạy phân tích}
+
+\begin{enumerate}
+    \item Đóng file Excel kết quả cũ (nếu đang mở).
+    \item Nháy đúp mở \code{PhanTichUnT.exe}.
+    \item Kiểm tra 3 ô đường dẫn (nếu muốn chọn file ở thư mục khác, bấm nút \textbf{``Chọn...''}).
+    \item Điều chỉnh 2 ngưỡng đánh giá nếu cần:
+          \begin{itemize}
+              \item \textbf{Ngưỡng cần củng cố (dưới, \%):} mặc định \textbf{50\%} (dưới 50\% tô màu \colorbox{redbg}{đỏ}).
+              \item \textbf{Ngưỡng đã vững (từ, \%):} mặc định \textbf{80\%} (từ 80\% trở lên tô màu \colorbox{grnbg}{xanh}; khoảng giữa tô \colorbox{yelbg}{vàng}).
+          \end{itemize}
+    \item Bấm \textbf{``Tạo file phân tích''} $\rightarrow$ chờ thông báo \textbf{``Hoàn tất''} và mở file kết quả.
+\end{enumerate}
+
+% ============================================================================
+\secbar{4. Cấu trúc file Excel kết quả}
+
+File xuất ra giữ nguyên sheet bảng điểm gốc ở vị trí đầu tiên và tự động tạo thêm \textbf{6 sheet báo cáo}:
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Tên sheet} & \textbf{Nội dung chính} \\
+\midrule
+\textbf{Ma trận}          & Bảng đúng/sai (\code{1}/\code{0}) của từng học sinh theo từng câu/ý; tô đỏ ô sai (\code{0}). \\
+\textbf{Nhận xét câu sai} & Thống kê số HS sai và \% HS sai của từng câu/ý (tô đỏ câu có $\ge 50\%$ HS sai). \\
+\textbf{Nhận xét HS}      & Số câu/ý sai theo từng Phần, tổng số sai và cột \textit{Nhận xét tổng hợp} cho từng HS. \\
+\textbf{Theo kiến thức}   & Tỷ lệ \% đạt theo từng kiến thức của mỗi HS (tô màu đỏ/vàng/xanh) + cột \textit{Cần củng cố} và \textit{Đã vững}. \\
+\textbf{Cả lớp}           & Tỷ lệ đạt trung bình cả lớp, số HS và \% HS dưới ngưỡng theo từng kiến thức (để biết phần cần ôn lại). \\
+\textbf{Thống kê câu}     & Tổng hợp đáp án, kiến thức, nhận xét khi sai, số HS đúng/sai và \% đúng của từng câu/ý. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ============================================================================
+\secbar{5. Xử lý nhanh các lỗi thường gặp}
+
+\begin{itemize}
+    \item \textbf{Báo lỗi không ghi được file kết quả:} Đóng file kết quả đang mở trong Microsoft Excel rồi bấm chạy lại.
+    \item \textbf{Không tìm thấy bảng điểm / lỗi đọc file:} Kiểm tra file đầu vào đã là đuôi \code{.xlsx} và có cột \code{STT}, \code{Mã Đề} đúng định dạng UnT hay chưa.
+    \item \textbf{Cảnh báo Windows Defender / SmartScreen khi mở \code{.exe}:} Chọn \textbf{More info $\rightarrow$ Run anyway} để chạy.
+\end{itemize}
+
+\end{document}

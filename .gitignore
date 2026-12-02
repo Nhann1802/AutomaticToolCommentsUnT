@@ -1,0 +1,37 @@
+# === File Excel: bo qua bang diem & ket qua, chi giu file Template ===
+*.xlsx
+*.xls
+!Template.xlsx
+!Template_*.xlsx
+BangDiem/
+
+# File khoa tam khi dang mo Excel
+~$*.xlsx
+~$*.xls
+
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+.venv*/
+venv/
+
+# === PyInstaller (thu muc build tam & file .exe) ===
+build/
+dist/
+*.exe
+
+# === LaTeX (file tam khi bien dich trong docs/) ===
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+# === He thong ===
+.DS_Store
+Thumbs.db
