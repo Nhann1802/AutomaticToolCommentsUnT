@@ -17,8 +17,14 @@ TLVP/
 ├── AGENTS.md                 # Tài liệu thông tin đồ án dành cho agent/người phát triển
 ├── excel.py                  # Mã nguồn chính (đọc UnT, tạo/đọc Template, phân tích, xuất Excel, GUI & CLI)
 ├── PhanTichUnT.exe           # File thực thi Windows độc lập đóng gói từ excel.py (bản gốc tại dist/PhanTichUnT.exe)
-├── PhanTichUnT.spec          # File cấu hình PyInstaller để build lại PhanTichUnT.exe
+├── PhanTichUnT.spec          # File cấu hình PyInstaller để build lại PhanTichUnT.exe (nhúng assets/app_icon.ico)
 ├── build_exe.bat             # Script double-click để tự động build lại và cập nhật PhanTichUnT.exe
+├── assets/
+│   └── app_icon.ico          # Icon đa kích cỡ dùng cho PhanTichUnT.exe và cửa sổ tkinter
+├── scripts/
+│   └── make_icon.py          # Script sinh assets/app_icon.ico bằng Pillow (chỉ dùng lúc build)
+├── docs/
+│   └── huong_dan_su_dung.tex # Tài liệu hướng dẫn sử dụng dạng LaTeX
 ├── bangdiem.xlsx             # File bảng điểm chi tiết mẫu xuất từ UnT (sheet "Tuần 10 l12")
 ├── Template.xlsx             # File Template mẫu đã điền kiến thức & nhận xét cho bangdiem.xlsx
 ├── ket_qua.xlsx              # File báo cáo Excel kết quả mẫu sinh từ bangdiem.xlsx + Template.xlsx
@@ -102,16 +108,16 @@ Giữ nguyên sheet gốc của UnT ở vị trí đầu tiên và tạo mới (
 | Thứ tự | Tên sheet | Nội dung chính |
 |---:|---|---|
 | 0 | *(Sheet gốc UnT)* | Giữ nguyên dữ liệu gốc từ file đầu vào |
-| 1 | `Ma trận` | Bảng đúng/sai (`1`/`0`) của từng HS theo từng câu/ý; dòng 1 ghi kiến thức (xoay dọc 90°); tô đỏ ô `0` |
-| 2 | `Nhận xét câu sai` | Hiển thị 2 lời nhận xét đặc biệt + bảng mã mục, tên câu, đáp án đúng, số HS sai, `% HS sai` (tô đỏ nếu `>= 50%`) |
-| 3 | `Nhận xét HS` | Số câu/ý sai theo từng Phần, tổng số câu/ý sai và `Nhận xét tổng hợp` dạng `"Phần 1 sai: câu 1 (...), ...; Phần 2 sai: câu 1a (...)"` (`nhan_xet_hs`) |
-| 4 | `Theo kiến thức` | Tỷ lệ đạt (%) của từng HS theo từng kiến thức (tô màu đỏ `< weak`, vàng ở giữa, xanh `>= strong`), kèm cột `Cần củng cố` và `Đã vững` |
-| 5 | `Cả lớp` | Thống kê toàn lớp theo từng kiến thức: số câu/ý, số HS có bài, tỷ lệ đạt TB cả lớp, số HS & `% HS` dưới ngưỡng `weak` |
-| 6 | `Thống kê câu` | Bảng tổng hợp từng câu/ý: Phần, Đáp án, Kiến thức, Nhận xét khi sai, Số HS đúng/sai và `% đúng` (tô đỏ nếu `< 50%`) |
+| 1 | `Ma trận` | Nhóm cột theo Phần (`PART_STYLES`), kiến thức xoay dọc 90°, bảng đúng/sai (`1`/`0`) tô màu xanh/đỏ và dòng tổng kết `%` đúng |
+| 2 | `Nhận xét câu sai` | 2 lời nhận xét đặc biệt + bảng mã mục, tên câu, đáp án, số HS sai, `% HS sai` tô màu theo mức + dòng trung bình |
+| 3 | `Nhận xét HS` | Số câu/ý sai theo từng Phần, tổng sai, `Nhận xét tổng hợp` tự động giãn chiều cao dòng (`_estimate_row_height`) + dòng trung bình |
+| 4 | `Theo kiến thức` | Dải chú thích màu, tỷ lệ đạt (`%`) tô màu tương phản (`_pct_style`), `Cần củng cố`, `Đã vững` + dòng trung bình lớp |
+| 5 | `Cả lớp` | 3 thẻ KPI tổng quan lớp, bảng thống kê kiến thức + dòng tổng kết và biểu đồ cột `BarChart` |
+| 6 | `Thống kê câu` | Bảng tổng hợp từng câu/ý theo Phần, Kiến thức, Nhận xét, `% đúng` + dòng trung bình và biểu đồ cột `BarChart` |
 
-### Phần 4: Giao diện & CLI (`_app_dir`, `_find_local_file`, `chay_gui`, `main`)
-- `_app_dir()` & `_find_local_file()`: Xác định thư mục chứa `.exe` (khi đóng gói PyInstaller qua `sys.frozen` / `sys.executable`) hoặc thư mục chứa `excel.py`, và tự tìm `bangdiem.xlsx`, `Template.xlsx`.
-- `chay_gui()`: Cửa sổ `tkinter` tự điền sẵn đường dẫn nếu có sẵn `bangdiem.xlsx` / `Template.xlsx` cùng thư mục, cho phép chọn file UnT, file Template, đường dẫn xuất kết quả, tùy chỉnh ngưỡng `%`, tạo Template trống và chạy phân tích.
+### Phần 4: Giao diện & CLI (`_app_dir`, `_resource_path`, `_find_local_file`, `chay_gui`, `main`)
+- `_app_dir()`, `_resource_path()`, `_find_local_file()`: Xác định thư mục chạy `.exe`/`.py`, đường dẫn tài nguyên trong PyInstaller (`_MEIPASS`) và tự tìm `bangdiem.xlsx`, `Template.xlsx`.
+- `chay_gui()`: Giao diện `tkinter` bố cục card hiện đại (hỗ trợ High-DPI, gắn `assets/app_icon.ico`, banner Navy kèm logo Canvas, trạng thái nhận diện tệp trực tiếp, badge ngưỡng màu động, tùy chọn tự mở Excel sau khi xuất, thanh tiến trình & trạng thái).
 - `main()`: Phân tích tham số CLI; nếu không truyền tham số nào sẽ tự gọi `chay_gui()` (fallback in hướng dẫn CLI nếu môi trường không có GUI).
 
 ---
@@ -120,6 +126,6 @@ Giữ nguyên sheet gốc của UnT ở vị trí đầu tiên và tạo mới (
 
 - **Xử lý nhiều mã đề**: Template hiện ánh xạ theo **số thứ tự câu** (`P1-C1`, `P2-1.a`, ...). Nếu file UnT có nhiều mã đề đã trộn thứ tự câu hỏi giữa các mã, cần xử lý riêng từng mã đề (chương trình sẽ tự xuất cảnh báo khi phát hiện `len(keys) > 1`).
 - **Tương thích Template cũ**: `Template.xlsx` mẫu hiện không có 2 dòng lời nhận xét đặc biệt (`LBL_TOT`, `LBL_VANG`) ở đầu `Template 2`; `doc_template()` đã xử lý fallback về giá trị mặc định `MSG_TOT` và `MSG_VANG` nên cần giữ tính tương thích ngược này khi chỉnh sửa.
-- **Định dạng Excel**: Sử dụng font `Arial` cỡ `10`, bảng màu định nghĩa sẵn ở đầu `excel.py` (`HDR_FILL`, `INPUT_FILL`, `GREY_FILL`, `RED_FILL`, `YEL_FILL`, `GRN_FILL`) và viền `BOX`.
+- **Định dạng Excel**: Sử dụng font `Calibri` cỡ `10`, bảng màu Academic Navy & Slate định nghĩa ở đầu `excel.py` (`HDR_FILL`, `TITLE_FILL`, `ZEBRA_FILL`, `SUMMARY_FILL`, `INPUT_FILL`, `RED_FILL`, `YEL_FILL`, `GRN_FILL`, `PART_STYLES`, `TAB_COLORS`), viền `BOX`/`HDR_BORDER`/`SUMMARY_BORDER` và cấu hình in ngang A4 (`_setup_sheet`).
 - **Khóa file trên Windows**: Nếu file `.xlsx` đích đang mở trong Microsoft Excel, việc ghi file sẽ gây `PermissionError` (đã được bắt lỗi trong GUI).
 - **Khi kiểm thử thay đổi**: Nên chạy CLI xuất ra file tạm khác (hoặc so sánh lại với `ket_qua.xlsx`) để không vô tình ghi đè dữ liệu mẫu trừ khi có yêu cầu cập nhật.
